@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VidSnip - Playlist Downloader</title>
+<link rel="icon" href="static/img/logo.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { --primary: #00f5a0; --secondary: #00d9f5; --accent: #ff6b6b; --bg: #080812; --bg2: #0f0f1e; --bg3: #161628; --card: #12122a; --border: rgba(255,255,255,0.07); --text: #f0f0ff; --text-muted: #8888aa; --gradient: linear-gradient(135deg, var(--primary), var(--secondary)); --shadow: 0 20px 60px rgba(0,245,160,0.15); }
+* { margin: 0; padding: 0; box-sizing: border-box; } html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg2); } ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+
+.navbar { position: fixed; top: 0; width: 100%; z-index: 1000; padding: 14px 5%; display: flex; align-items: center; justify-content: space-between; background: rgba(8,8,18,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+.logo a { display: flex; align-items: center; gap: 10px; text-decoration: none; } .logo img { height: 40px; }
+.logo-text { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nav-links { display: flex; gap: 30px; list-style: none; } .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+.nav-links a:hover { color: var(--primary); } .nav-btn { padding: 9px 22px; border-radius: 50px; background: var(--gradient); color: #000; font-weight: 700; font-size: 0.85rem; text-decoration: none; transition: transform 0.2s; }
+
+.playlist-hero { padding: 130px 5% 60px; text-align: center; position: relative; overflow: hidden; }
+.hero-badge { display: inline-block; padding: 6px 18px; border-radius: 50px; border: 1px solid rgba(0,245,160,0.3); color: var(--primary); font-size: 0.8rem; font-weight: 600; margin-bottom: 24px; background: rgba(0,245,160,0.05); }
+
+.pl-card { max-width: 680px; margin: 0 auto 20px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 30px; box-shadow: var(--shadow); }
+.pl-card-title { font-family: 'Syne', sans-serif; font-size: 0.75rem; letter-spacing: 2.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+.pl-card-title::before { content: ''; display: block; width: 3px; height: 16px; border-radius: 2px; background: var(--gradient); }
+
+.pl-platform-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.pl-platform-btn { flex: 1; min-width: 100px; padding: 10px 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pl-platform-btn.active { background: var(--gradient); color: #000; border-color: transparent; }
+.pl-platform-btn img { height: 16px; width: 16px; object-fit: contain; }
+.pl-platform-btn.active img { filter: brightness(0); }
+
+.pl-label { display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+.pl-input { width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; color: var(--text); padding: 14px 18px; outline: none; margin-bottom: 20px; }
+.pl-input:focus { border-color: var(--primary); }
+.pl-btn-row { display: flex; flex-direction: column; gap: 10px; }
+.pl-btn { width: 100%; padding: 14px 20px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pl-btn-green { background: var(--gradient); color: #000; }
+.pl-btn-blue { background: linear-gradient(135deg, #2979ff, #00b0ff); color: #fff; }
+.pl-back-btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 20px; border-radius: 12px; background: var(--bg2); color: var(--text-muted); border: 1px solid var(--border); text-decoration: none; }
+
+.pl-progress-wrap { display: none; margin-top: 20px; } .pl-progress-wrap.visible { display: block; }
+.pl-progress-header { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; }
+.pl-progress-bar { height: 6px; border-radius: 3px; background: var(--bg3); overflow: hidden; }
+.pl-progress-fill { height: 100%; border-radius: 3px; background: var(--gradient); transition: width 0.4s ease; width: 0%; }
+.pl-log { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; font-family: monospace; font-size: 0.78rem; color: var(--primary); height: 180px; overflow-y: auto; display: none; margin-top: 14px; }
+.pl-log.visible { display: block; }
+
+.pl-file-item { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.pl-dl-link { color: var(--primary); font-size: 0.82rem; font-weight: 700; text-decoration: none; border: 1px solid rgba(0,245,160,0.3); padding: 6px 14px; border-radius: 8px; }
+.pl-empty { color: var(--text-muted); font-size: 0.88rem; text-align: center; padding: 30px; }
+
+.pl-tab-nav { display: flex; max-width: 680px; margin: 0 auto 24px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 5px; gap: 5px; }
+.pl-tab-btn { flex: 1; padding: 10px 16px; background: transparent; border: none; color: var(--text-muted); font-weight: 600; cursor: pointer; border-radius: 10px; }
+.pl-tab-btn.active { background: var(--gradient); color: #000; }
+.pl-tab-panel { display: none; } .pl-tab-panel.active { display: block; }
+
+.pl-refresh-btn { padding: 8px 16px; background: transparent; border: 1px solid rgba(255,107,107,0.3); border-radius: 8px; color: var(--accent); cursor: pointer; }
+.pl-note { font-size: 0.78rem; color: var(--text-muted); text-align: center; padding: 10px 0 14px; }
+.douyin-hint { background: rgba(0,245,160,0.05); border: 1px solid rgba(0,245,160,0.15); border-radius: 10px; padding: 10px 14px; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px; display: none; }
+.douyin-hint.visible { display: block; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">
+    <a href="/">
+      <img src="static/img/logo.svg" alt="VidSnip Logo">
+      <span class="logo-text">VidSnip</span>
+    </a>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/#platforms">Platforms</a></li>
+    <li><a href="/#features">Features</a></li>
+  </ul>
+</nav>
+
+<section class="playlist-hero">
+  <div class="hero-badge">Playlist · Auto ZIP · 4 Platforms</div>
+  <h1 style="font-family:'Syne',sans-serif; font-size:clamp(2rem,4.5vw,3.5rem); font-weight:800; line-height:1.1; margin-bottom:14px;">
+    Playlist <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Downloader</span>
+  </h1>
+
+  <div class="pl-tab-nav">
+    <button class="pl-tab-btn active" onclick="switchTab('download')">⬇ Download</button>
+    <button class="pl-tab-btn" onclick="switchTab('files')">📁 ZIP Files</button>
+  </div>
+
+  <div class="pl-tab-panel active" id="tab-download">
+    <div class="pl-card">
+      <div class="pl-card-title">Playlist Downloader</div>
+      <label class="pl-label">Select Platform</label>
+      <div class="pl-platform-tabs" id="platform-tabs">
+        <button class="pl-platform-btn active" data-platform="tiktok" onclick="selectPlatform(this)"><img src="static/img/tiktok.svg" style="filter:invert(1)" alt=""> TikTok</button>
+        <button class="pl-platform-btn" data-platform="instagram" onclick="selectPlatform(this)"><img src="static/img/instagram.svg" alt=""> Instagram</button>
+        <button class="pl-platform-btn" data-platform="facebook" onclick="selectPlatform(this)"><img src="static/img/Facebook.svg" alt=""> Facebook</button>
+        <button class="pl-platform-btn" data-platform="douyin" onclick="selectPlatform(this)"><span>🎵</span> Douyin</button>
+      </div>
+
+      <div class="douyin-hint" id="douyin-hint">For Douyin, enter the user's <strong>numeric UID</strong> (found in their profile URL).</div>
+      <label class="pl-label" id="username-label">Username (without @)</label>
+      <input type="text" class="pl-input" id="username-input" placeholder="e.g. mrwhosetheboss" autocomplete="off" spellcheck="false"/>
+
+      <div class="pl-btn-row">
+        <button class="pl-btn pl-btn-green" onclick="startPlaylist('video')">⬇ Download Playlist (MP4 ZIP)</button>
+        <button class="pl-btn pl-btn-blue"  onclick="startPlaylist('audio')">🎵 Download Audio Playlist (MP3 ZIP)</button>
+        <a href="/" class="pl-back-btn">← Back to Home</a>
+      </div>
+
+      <div class="pl-progress-wrap" id="playlist-progress">
+        <div class="pl-progress-header"><span>Progress</span><span id="playlist-label">0%</span></div>
+        <div class="pl-progress-bar"><div class="pl-progress-fill" id="playlist-bar"></div></div>
+      </div>
+      <div class="pl-log" id="playlist-log"></div>
+    </div>
+  </div>
+
+  <div class="pl-tab-panel" id="tab-files">
+    <div class="pl-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+        <div class="pl-card-title" style="margin:0;">Ready ZIP Files</div>
+        <button class="pl-refresh-btn" onclick="loadFiles()">🔄 Refresh</button>
+      </div>
+      <div class="pl-note"><span>⚠ ZIP files are auto-deleted.</span></div>
+      <div id="files-content"><div class="pl-empty">Click Refresh to see your files</div></div>
+    </div>
+  </div>
+</section>
+
+<script>
+const BASE_URL = 'https://numan1231-vidsnip.hf.space';
+let currentPlatform = 'tiktok';
+let playlistTaskId = null;
+let playlistInterval = null;
+
+function selectPlatform(btn) {
+  document.querySelectorAll('.pl-platform-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentPlatform = btn.dataset.platform;
+  const hint = document.getElementById('douyin-hint');
+  const label = document.getElementById('username-label');
+  const input = document.getElementById('username-input');
+
+  if (currentPlatform === 'douyin') {
+    hint.classList.add('visible'); label.textContent = 'Douyin User ID'; input.placeholder = 'e.g. MS4wLjABAAAA...';
+  } else {
+    hint.classList.remove('visible'); label.textContent = 'Username (without @)';
+    const ph = { tiktok: 'e.g. mrwhosetheboss', instagram: 'e.g. natgeo', facebook: 'e.g. bbcnews' };
+    input.placeholder = ph[currentPlatform];
+  }
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.pl-tab-btn').forEach((b, i) => b.classList.toggle('active', (i===0 && tab==='download') || (i===1 && tab==='files')));
+  document.getElementById('tab-download').classList.toggle('active', tab === 'download');
+  document.getElementById('tab-files').classList.toggle('active', tab === 'files');
+  if (tab === 'files') loadFiles();
+}
+
+function startPlaylist(mode) {
+  const username = document.getElementById('username-input').value.trim();
+  if (!username) { alert('Please enter a username first!'); return; }
+
+  // 🔥 NAYA JADOO: Agar koi Douyin mein Chinese naam likhega toh error dega
+  if (currentPlatform === 'douyin' && /[\u4e00-\u9fa5]/.test(username)) {
+      alert("⚠️ Masla: Douyin ke liye Chinese naam (display name) kaam nahi karta. Profile URL se 'Sec UID' (jaise MS4w...) copy karke daalein!");
+      return;
+  }
+
+  const logEl = document.getElementById('playlist-log'), barEl = document.getElementById('playlist-bar'), labelEl = document.getElementById('playlist-label'), progressEl = document.getElementById('playlist-progress');
+  logEl.textContent = ''; logEl.classList.add('visible'); progressEl.classList.add('visible'); barEl.style.width = '0%'; labelEl.textContent = 'Starting...';
+
+  fetch('/download/playlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, platform: currentPlatform, mode }) })
+  .then(r => r.json()).then(data => {
+    if (data.error) { logEl.textContent = 'Error: ' + data.error; return; }
+    playlistTaskId = data.task_id; clearInterval(playlistInterval);
+    playlistInterval = setInterval(() => pollProgress(playlistTaskId, barEl, labelEl, logEl, playlistInterval), 1000);
+  });
+}
+
+function pollProgress(taskId, barEl, labelEl, logEl, interval) {
+  fetch('/progress/' + encodeURIComponent(taskId)).then(r => r.json()).then(data => {
+    if (barEl) barEl.style.width = data.percent + '%';
+    labelEl.textContent = `${data.percent}%  ${data.status === 'running' ? '🟢 Running' : data.status === 'done' ? '✅ Done' : data.status === 'error' ? '❌ Error' : '⏳ Wait'}`;
+    logEl.textContent = data.log ? data.log.join('\n') : ''; logEl.scrollTop = logEl.scrollHeight;
+    if (data.status === 'done' || data.status === 'error') {
+      clearInterval(interval);
+      if (data.status === 'done' && data.zip_url) {
+        logEl.textContent += '\n\nZIP ready! Downloading...';
+        androidSafeDownload(data.zip_url);
+      }
+    }
+  });
+}
+
+function loadFiles() {
+  const el = document.getElementById('files-content'); el.innerHTML = '<div class="pl-empty">Loading...</div>';
+  fetch('/files').then(r => r.json()).then(data => {
+    let html = '';
+    if (!data.zip_files || data.zip_files.length === 0) html = '<div class="pl-empty">No ZIP files yet.</div>';
+    else data.zip_files.forEach(f => {
+      html += `<div class="pl-file-item"><span class="pl-file-name">${f}</span><a class="pl-dl-link" href="/get-zip/${encodeURIComponent(f)}">⬇ Save ZIP</a></div>`;
+    });
+    el.innerHTML = html;
+  });
+}
+
+function androidSafeDownload(relativeUrl) {
+  const a = document.createElement('a'); a.href = BASE_URL + relativeUrl; a.download = ''; a.style.display = 'none';
+  document.body.appendChild(a); a.click(); setTimeout(() => document.body.removeChild(a), 500);
+}
+</script>
+</body>
+</html>

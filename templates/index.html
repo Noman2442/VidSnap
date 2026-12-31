@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VidSnip - Download Videos Without Watermark</title>
+  <meta name="description" content="Download TikTok, Instagram, Facebook, Douyin videos without watermark. Free, fast, no app needed.">
+  <link rel="icon" href="static/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="static/css/style.css">
+  <style>
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; margin-top: 20px; }
+    .photo-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; transition: transform 0.2s, border-color 0.2s; }
+    .photo-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+    .photo-card img { width: 100%; height: 190px; object-fit: cover; border-radius: 8px; background: #000; margin-bottom: 10px; }
+    .photo-card .quality-btn { padding: 8px 12px; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">
+    <a href="/">
+      <img src="static/img/logo.svg" alt="VidSnip Logo">
+      <span class="logo-text">VidSnip</span>
+    </a>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#platforms">Platforms</a></li>
+    <li><a href="#features">Features</a></li>
+  </ul>
+  <a href="https://huggingface.co/spaces/numan1231/VidSnip/resolve/main/App/VidSnip.apk" download="VidSnip.apk" type="application/vnd.android.package-archive" class="nav-btn">
+    Download App
+  </a>
+</nav>
+
+<section class="hero" id="download-box">
+  <div class="hero-badge">Free · No Watermark · All Platforms</div>
+  <h1>Download Any<br><span>Social Video</span><br>Instantly</h1>
+  <p>TikTok, Instagram, Facebook & Douyin — download in HD without watermark. Even full playlists by username.</p>
+
+  <div class="platform-tabs">
+    <button class="tab-btn active" data-platform="tiktok">
+      <img src="static/img/tiktok.svg" style="filter:invert(1)" alt="TikTok"> TikTok
+    </button>
+    <button class="tab-btn" data-platform="instagram">
+      <img src="static/img/instagram.svg" alt="Instagram"> Instagram
+    </button>
+    <button class="tab-btn" data-platform="facebook">
+      <img src="static/img/Facebook.svg" alt="Facebook"> Facebook
+    </button>
+    <button class="tab-btn" data-platform="douyin">
+      <span style="font-size:1.2rem;">🎵</span> Douyin
+    </button>
+  </div>
+
+  <div class="download-box">
+    <div class="mode-toggle">
+      <button class="mode-btn active" data-mode="single">🎬 Single Video / Photo</button>
+      <a href="/playlist" style="text-decoration: none;">
+        <button type="button" class="mode-btn">📋 Playlist Download</button>
+      </a>
+    </div>
+  </div>
+
+  <div class="input-row">
+    <input type="text" class="url-input" id="url-input" placeholder="Paste video or photo link here..." autocomplete="off" spellcheck="false">
+    <button class="dl-btn" id="dl-btn">Download</button>
+  </div>
+  <p class="playlist-note" id="playlist-note" style="display:none;">
+    📋 Click above to go to the Playlist Downloader page
+  </p>
+  <div id="result-area"></div>
+</section>
+
+<section class="platforms-section" id="platforms">
+  <p class="section-label">Supported Platforms</p>
+  <h2 class="section-title">Download From Anywhere</h2>
+  <div class="platforms-grid">
+    <div class="platform-card"><img class="platform-icon" src="static/img/tiktok.svg" alt="TikTok" style="filter:invert(1)"><span>TikTok</span></div>
+    <div class="platform-card"><img class="platform-icon" src="static/img/instagram.svg" alt="Instagram"><span>Instagram</span></div>
+    <div class="platform-card"><img class="platform-icon" src="static/img/Facebook.svg" alt="Facebook"><span>Facebook</span></div>
+    <div class="platform-card"><span style="font-size:3rem;">🎵</span><span>Douyin</span></div>
+  </div>
+</section>
+
+<section class="features-section" id="features">
+  <div style="text-align:center; margin-bottom:50px;">
+    <p class="section-label">Why VidSnip</p>
+    <h2 class="section-title">Built Different</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card"><span class="feature-icon">🚫💧</span><h3>No Watermark</h3><p>Download clean, crisp videos without any platform watermarks.</p></div>
+    <div class="feature-card"><span class="feature-icon">📸</span><h3>Photo Slideshows</h3><p>Download all pictures from TikTok photo slideshows with a single click.</p></div>
+    <div class="feature-card"><span class="feature-icon">⚡</span><h3>Instant Direct Download</h3><p>No redirects, no new tabs. Click download and your file saves directly.</p></div>
+    <div class="feature-card"><span class="feature-icon">🎯</span><h3>Auto Platform Detection</h3><p>Paste any link and VidSnip automatically detects the platform.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <img src="static/img/logo.svg" alt="VidSnip">
+      <p>The fastest, cleanest way to download social media videos. Free forever.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Company</h4>
+      <ul><li><a href="pages/about.html">About</a></li><li><a href="pages/contact.html">Contact</a></li></ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 VidSnip. Not affiliated with TikTok, Instagram, Facebook, or Douyin.</p>
+    <p style="color:var(--primary); font-size:0.8rem;">Coder ❤️ Noman</p>
+  </div>
+</footer>
+
+<script src="static/js/main.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.body.addEventListener('click', function(e) {
+      let target = e.target.closest('a');
+      if(target && target.href && (target.getAttribute('href').startsWith('/get-file/') || target.getAttribute('href').startsWith('/get-zip/'))) {
+        e.preventDefault();
+        let url = target.getAttribute('href');
+        let fullLink = url.startsWith('http') ? url : "https://numan1231-vidsnip.hf.space" + url;
+        let a = document.createElement("a"); a.href = fullLink; a.download = "";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      }
+    });
+  });
+</script>
+</body>
+</html>
